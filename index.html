@@ -351,16 +351,21 @@ footer b{color:var(--gold)}
 
 
   // old-school hit counter: every page load counts
+  function showCount(v){
+    var str=pad(v,6),odo=$('odo');odo.innerHTML='';
+    odo.setAttribute('aria-label',v+' visitors');
+    for(var i=0;i<str.length;i++){var sp=document.createElement('span');sp.textContent=str.charAt(i);odo.appendChild(sp)}
+    $('counter').hidden=false;
+  }
+  function lastSeen(){try{return parseInt(localStorage.getItem('urdCount'),10)||0}catch(e){return 0}}
   fetch('https://abacus.jasoncameron.dev/hit/unclerayday/visits')
     .then(function(r){return r.json()})
     .then(function(j){
-      if(typeof j.value!=='number')return;
-      var str=pad(j.value,6),odo=$('odo');
-      odo.setAttribute('aria-label',j.value+' visitors');
-      for(var i=0;i<str.length;i++){var sp=document.createElement('span');sp.textContent=str.charAt(i);odo.appendChild(sp)}
-      $('counter').hidden=false;
+      if(typeof j.value!=='number')throw 0;
+      try{localStorage.setItem('urdCount',j.value)}catch(e){}
+      showCount(j.value);
     })
-    .catch(function(){});
+    .catch(function(){var v=lastSeen();if(v)showCount(v+1)});
 
   // snow
   var c=$('snow'),x=c.getContext('2d'),W,H,flakes=[];
