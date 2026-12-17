@@ -161,6 +161,10 @@ h2.h{font:900 clamp(26px,6vw,44px) Impact,"Arial Black",sans-serif;text-transfor
 
 footer{text-align:center;padding:26px 16px 40px;font-size:13px;color:#bdd;border-top:3px solid var(--gold);background:#000}
 footer b{color:var(--gold)}
+.counter{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:16px;font:bold 13px "Courier New",monospace;color:#bdd;text-transform:uppercase;letter-spacing:1px}
+.counter[hidden]{display:none}
+.odo{display:inline-flex;gap:2px;padding:4px;background:#222;border:2px outset #888}
+.odo span{display:inline-block;width:18px;padding:3px 0;text-align:center;font:bold 20px/1 "Courier New",monospace;color:#fff;background:linear-gradient(#000,#333 45%,#111 50%,#000);border:1px solid #555}
 .ticker{background:var(--red);border-bottom:3px solid #000;overflow:hidden;white-space:nowrap;font:900 14px "Courier New",monospace;padding:6px 0;text-transform:uppercase;letter-spacing:2px}
 .ticker span{display:inline-block;padding-left:100%;animation:tick 28s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
@@ -265,7 +269,9 @@ footer b{color:var(--gold)}
   </section>
 </main>
 
-<footer>&copy; <b>Uncle Ray Day</b> &middot; December 23 &middot; A Great Day in Central PA</footer>
+<footer>
+  <div class="counter" id="counter" hidden>You are visitor number<div class="odo" id="odo" aria-live="polite"></div>Since Dec 2026</div>
+  &copy; <b>Uncle Ray Day</b> &middot; December 23 &middot; A Great Day in Central PA</footer>
 
 <script>
 (function(){
@@ -342,6 +348,19 @@ footer b{color:var(--gold)}
   var knobA=$('knobA'),on=false;
   knobA.addEventListener('click',function(){on=!on;knobA.className='knob '+(on?'hi':'lo');alarm.classList.toggle('ring',on||$('today').style.display==='block')});
   $('snooze').addEventListener('click',function(){alarm.classList.add('ring');setTimeout(function(){if(!on&&$('today').style.display!=='block')alarm.classList.remove('ring')},1200)});
+
+
+  // old-school hit counter: every page load counts
+  fetch('https://abacus.jasoncameron.dev/hit/unclerayday/visits')
+    .then(function(r){return r.json()})
+    .then(function(j){
+      if(typeof j.value!=='number')return;
+      var str=pad(j.value,6),odo=$('odo');
+      odo.setAttribute('aria-label',j.value+' visitors');
+      for(var i=0;i<str.length;i++){var sp=document.createElement('span');sp.textContent=str.charAt(i);odo.appendChild(sp)}
+      $('counter').hidden=false;
+    })
+    .catch(function(){});
 
   // snow
   var c=$('snow'),x=c.getContext('2d'),W,H,flakes=[];
